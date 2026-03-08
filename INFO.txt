@@ -1,0 +1,91 @@
+
+PROJET : GESTION DE TÂCHES (TO-DO LIST)
+
+INFORMATIONS PERSONNELLES :
+---------------------------
+Prénom : Ousseynou
+Nom : NDOYE
+Email : ousseynou.ndoye2@unchk.edu.sn
+Téléphone : 768225160
+
+INFORMATIONS TECHNIQUES :
+-------------------------
+Langage : Java 17
+Framework : Spring Boot 3.5.11
+Base de données : PostgreSQL
+Frontend : Thymeleaf + HTML/CSS
+Architecture : MVC en couches
+
+FONCTIONNALITÉS IMPLÉMENTÉES :
+-------------------------------
+✓ Ajouter une tâche
+✓ Modifier une tâche
+✓ Supprimer une tâche
+✓ Lister toutes les tâches (page principale + historique)
+✓ Marquer une tâche comme terminée
+✓ API REST complète (bonus)
+
+PRINCIPES RESPECTÉS :
+--------------------
+✓ Architecture en couches (Controller, Service, Repository, Entity, DTO)
+✓ Principes SOLID
+✓ Injection de dépendances
+✓ Séparation des responsabilités
+✓ Utilisation de DTOs
+
+URLS DE L'APPLICATION :
+-----------------------
+Interface Web : http://localhost:8080
+Historique : http://localhost:8080/historique
+API REST : http://localhost:8080/api/tasks
+
+EXEMPLES D'APPELS API :
+-----------------------
+GET    /api/tasks                - Liste toutes les tâches
+GET    /api/tasks/{id}           - Récupère une tâche
+POST   /api/tasks                - Crée une tâche
+PUT    /api/tasks/{id}           - Modifie une tâche
+DELETE /api/tasks/{id}           - Supprime une tâche
+PATCH  /api/tasks/{id}/complete - Marque comme terminée
+
+COMMENT LANCER LE PROJET :
+--------------------------
+1. Assurez-vous que PostgreSQL est démarré
+2. Créez la base de données : CREATE DATABASE todolist_db;
+3. Modifiez le fichier src/main/resources/application.properties 
+   avec vos credentials PostgreSQL
+4. Exécutez : ./mvnw spring-boot:run (Linux/Mac) 
+   ou mvnw.cmd spring-boot:run (Windows)
+5. Accédez à http://localhost:8080
+
+STRUCTURE DU PROJET :
+--------------------
+src/main/java/com/todolist/todo_app/
+├── controller/
+│   ├── TaskController.java (Interface web)
+│   └── TaskRestController.java (API REST)
+├── dto/
+│   └── TaskDTO.java
+├── entity/
+│   ├── Task.java
+│   └── StatutTask.java
+├── repository/
+│   └── TaskRepository.java
+├── service/
+│   ├── TaskService.java (Interface)
+│   └── TaskServiceImpl.java (Implémentation)
+└── TodoAppApplication.java
+
+src/main/resources/
+├── templates/
+│   ├── index.html (Page principale)
+│   ├── historique.html (Historique des tâches terminées)
+│   └── edit.html (Modification de tâche)
+└── application.properties (Configuration)
+
+NOTES :
+-------
+- L'application utilise PostgreSQL au lieu de H2 pour une meilleure robustesse
+- Le design de l'interface est inspiré d'un cahier d'école avec effet vintage
+- L'animation "EN COURS..." sur les tâches ajoute un effet visuel dynamique
+- API REST complète incluse en bonus pour intégrations futures

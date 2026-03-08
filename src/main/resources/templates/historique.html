@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique des Tâches</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f7f3e9;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Lettres de l'alphabet dispersées aléatoirement */
+        .alphabet-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .alphabet-background .letter {
+            position: absolute;
+            font-size: 8vw;
+            font-weight: 900;
+            color: rgba(212, 167, 79, 0.15);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .alphabet-background .letter:nth-child(1) { top: 5%; left: 10%; transform: rotate(15deg); }
+        .alphabet-background .letter:nth-child(2) { top: 15%; left: 75%; transform: rotate(-25deg); }
+        .alphabet-background .letter:nth-child(3) { top: 25%; left: 40%; transform: rotate(45deg); }
+        .alphabet-background .letter:nth-child(4) { top: 35%; left: 85%; transform: rotate(-10deg); }
+        .alphabet-background .letter:nth-child(5) { top: 45%; left: 15%; transform: rotate(30deg); }
+        .alphabet-background .letter:nth-child(6) { top: 55%; left: 60%; transform: rotate(-35deg); }
+        .alphabet-background .letter:nth-child(7) { top: 65%; left: 30%; transform: rotate(20deg); }
+        .alphabet-background .letter:nth-child(8) { top: 75%; left: 80%; transform: rotate(-15deg); }
+        .alphabet-background .letter:nth-child(9) { top: 8%; left: 50%; transform: rotate(-40deg); }
+        .alphabet-background .letter:nth-child(10) { top: 20%; left: 5%; transform: rotate(10deg); }
+        .alphabet-background .letter:nth-child(11) { top: 40%; left: 55%; transform: rotate(-20deg); }
+        .alphabet-background .letter:nth-child(12) { top: 60%; left: 90%; transform: rotate(35deg); }
+        .alphabet-background .letter:nth-child(13) { top: 70%; left: 10%; transform: rotate(-30deg); }
+        .alphabet-background .letter:nth-child(14) { top: 85%; left: 45%; transform: rotate(25deg); }
+        .alphabet-background .letter:nth-child(15) { top: 12%; left: 88%; transform: rotate(-5deg); }
+        .alphabet-background .letter:nth-child(16) { top: 48%; left: 8%; transform: rotate(40deg); }
+        .alphabet-background .letter:nth-child(17) { top: 32%; left: 70%; transform: rotate(-18deg); }
+        .alphabet-background .letter:nth-child(18) { top: 78%; left: 62%; transform: rotate(12deg); }
+        
+        /* Grande gomme fixe sur le côté droit */
+        .eraser-decoration {
+            position: fixed;
+            right: -80px;
+            top: 50%;
+            transform: translateY(-50%) rotate(25deg);
+            z-index: 999;
+            pointer-events: none;
+            opacity: 1;
+        }
+        
+        .eraser-body {
+            width: 200px;
+            height: 80px;
+            background: linear-gradient(135deg, #e8a5a5 0%, #f5b8b8 50%, #e8a5a5 100%);
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.2),
+                inset -5px -5px 10px rgba(0, 0, 0, 0.1),
+                inset 5px 5px 10px rgba(255, 255, 255, 0.3);
+        }
+        
+        .eraser-body::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            right: 20px;
+            height: 3px;
+            background: rgba(200, 100, 100, 0.3);
+            border-radius: 2px;
+        }
+        
+        .eraser-body::after {
+            content: '';
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            right: 20px;
+            height: 3px;
+            background: rgba(200, 100, 100, 0.3);
+            border-radius: 2px;
+        }
+        
+        .eraser-sleeve {
+            position: absolute;
+            left: -10px;
+            top: 10px;
+            bottom: 10px;
+            width: 20px;
+            background: linear-gradient(to right, #d4a74f, #e6c56d);
+            border-radius: 5px 0 0 5px;
+            box-shadow: inset -2px 0 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .eraser-wear {
+            position: absolute;
+            right: -5px;
+            top: 20px;
+            bottom: 20px;
+            width: 15px;
+            background: #c78585;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        /* Lignes horizontales du cahier */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 31px,
+                    rgba(232, 220, 196, 0.3) 31px,
+                    rgba(232, 220, 196, 0.3) 32px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Ligne de marge rouge */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 100px;
+            width: 2px;
+            height: 100%;
+            background: rgba(231, 76, 60, 0.25);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Trous de reliure */
+        .notebook-holes {
+            position: fixed;
+            left: 40px;
+            top: 0;
+            height: 100%;
+            width: 20px;
+            z-index: 1;
+        }
+        
+        .notebook-holes::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, rgba(212, 197, 169, 0.5) 40%, rgba(232, 220, 196, 0.3) 70%, transparent 70%);
+            border-radius: 50%;
+            left: 2px;
+            top: 60px;
+            box-shadow: 
+                0 80px 0 rgba(212, 197, 169, 0.5),
+                0 160px 0 rgba(212, 197, 169, 0.5),
+                0 240px 0 rgba(212, 197, 169, 0.5),
+                0 320px 0 rgba(212, 197, 169, 0.5),
+                0 400px 0 rgba(212, 197, 169, 0.5),
+                0 480px 0 rgba(212, 197, 169, 0.5),
+                0 560px 0 rgba(212, 197, 169, 0.5);
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 8px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.05),
+                0 8px 16px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #d4a74f;
+        }
+        
+        .header-content h1 {
+            color: #2c2c2c;
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            font-weight: 400;
+        }
+        
+        .btn-retour {
+            background: #fef9ea;
+            color: #c8962d;
+            border: 2px solid #d4a74f;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .btn-retour:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 167, 79, 0.2);
+        }
+        
+        .tasks-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 8px;
+            padding: 35px;
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.05),
+                0 8px 16px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #d4a74f;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e8dcc4;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2c2c2c;
+        }
+        
+        .task-count {
+            background: #fef9ea;
+            color: #a67c2b;
+            border: 2px solid #f3dfa2;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        
+        .task-item {
+            background: rgba(255, 254, 248, 0.95);
+            border: 1px solid #e8dcc4;
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            border-left: 3px solid #f3dfa2;
+            position: relative;
+        }
+        
+        /* Lignes à l'intérieur des tâches */
+        .task-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 31px,
+                    #f5f0e3 31px,
+                    #f5f0e3 32px
+                );
+            border-radius: 6px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .task-item:hover {
+            border-left-color: #d4a74f;
+            box-shadow: 0 4px 16px rgba(212, 167, 79, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .task-content {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .task-title {
+            font-size: 1.25em;
+            font-weight: 600;
+            color: #999;
+            text-decoration: line-through;
+            margin-bottom: 12px;
+        }
+        
+        .task-description {
+            color: #666;
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+        
+        .task-status {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #fef9ea;
+            color: #a67c2b;
+            border: 2px solid #f3dfa2;
+            white-space: nowrap;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-delete {
+            background: transparent;
+            color: #d4a74f;
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-delete:hover {
+            transform: scale(1.2);
+            filter: brightness(1.2);
+        }
+        
+        .no-tasks {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 1.1em;
+        }
+        
+        .no-tasks-icon {
+            font-size: 4em;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 15px;
+            }
+            
+            body::after {
+                left: 40px;
+            }
+            
+            .notebook-holes {
+                left: 15px;
+            }
+            
+            .alphabet-background .letter {
+                font-size: 12vw;
+            }
+            
+            .eraser-decoration {
+                display: none;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .header-content h1 {
+                font-size: 2em;
+            }
+            
+            .tasks-section {
+                padding: 25px;
+            }
+            
+            .task-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .task-status, .btn-delete {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="alphabet-background">
+        <div class="letter">A</div>
+        <div class="letter">B</div>
+        <div class="letter">C</div>
+        <div class="letter">D</div>
+        <div class="letter">E</div>
+        <div class="letter">F</div>
+        <div class="letter">G</div>
+        <div class="letter">H</div>
+        <div class="letter">I</div>
+        <div class="letter">J</div>
+        <div class="letter">K</div>
+        <div class="letter">L</div>
+        <div class="letter">M</div>
+        <div class="letter">N</div>
+        <div class="letter">O</div>
+        <div class="letter">P</div>
+        <div class="letter">Q</div>
+        <div class="letter">R</div>
+    </div>
+    <div class="notebook-holes"></div>
+    
+    <!-- Gomme décorative fixe -->
+    <div class="eraser-decoration">
+        <div class="eraser-body">
+            <div class="eraser-sleeve"></div>
+            <div class="eraser-wear"></div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>Historique des Tâches</h1>
+                <p class="subtitle">Tâches terminées</p>
+            </div>
+            <a href="/" class="btn-retour">Retour</a>
+        </div>
+        
+        <div class="tasks-section">
+            <div class="section-header">
+                <h2 class="section-title">Tâches terminées</h2>
+                <span class="task-count" th:text="${tasks.size()} + ' tâche' + (${tasks.size()} != 1 ? 's' : '')">0 tâche</span>
+            </div>
+            
+            <div th:if="${tasks.isEmpty()}" class="no-tasks">
+                <div class="no-tasks-icon">✓</div>
+                <p>Aucune tâche terminée pour le moment.</p>
+            </div>
+            
+            <div th:each="task : ${tasks}" class="task-item">
+                <div class="task-content">
+                    <h3 class="task-title" th:text="${task.titre}">Titre de la tâche</h3>
+                    <p class="task-description" th:text="${task.description}">Description de la tâche</p>
+                </div>
+                
+                <span class="task-status" th:text="${task.statut.libelle}">Terminé</span>
+                
+                <button class="btn-delete" 
+                        th:onclick="'if(confirm(\'Êtes-vous sûr de vouloir supprimer cette tâche ?\')) { window.location.href=\'/delete/historique/' + ${task.id} + '\'; }'">
+                    🗑️
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
